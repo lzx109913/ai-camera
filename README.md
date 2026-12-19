@@ -59,7 +59,7 @@
 sudo apt install ffmpeg python3-venv
 
 # 2. 安装
-git clone https://github.com/david4034647/ai-camera.git
+git clone https://github.com/lzx109913/ai-camera.git
 cd ai-camera
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
@@ -182,6 +182,8 @@ app/
   static/          单页 Web UI（原生 JS/CSS，无构建步骤）
 tests/             无需摄像头的单元测试
 scripts/           模型下载、systemd 安装脚本
+install.bat        Windows 一键安装（建 venv、装依赖、下模型）
+启动-AI监控.bat    Windows 一键启动
 data/              录像、截图、事件库（不进入 git）
 models/            检测模型（不进入 git，自动下载）
 ```
@@ -305,7 +307,7 @@ models/            检测模型（不进入 git，自动下载）
 
 ## License
 
-MIT © david4034647
+MIT © lzx109913
 
 ---
 
