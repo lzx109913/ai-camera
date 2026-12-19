@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 摄像头 · 本地智能监控</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/static/style.css?v=19">
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><span class="lens"></span></div>
+    <div>
+      <h1>AI 摄像头</h1>
+      <p class="sub">本地离线人像检测</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="control">
+      <div class="state" id="statePill"><span class="dot"></span><span id="stateText">已停止</span></div>
+      <label class="switch" title="总开关：开启 / 关闭全部监控">
+        <input type="checkbox" id="toggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="switch-menu-wrap">
+      <button class="switch-menu-btn" id="switchMenuBtn" type="button"
+              aria-expanded="false" aria-controls="switchMenu" title="单独控制摄像头和录音">▾</button>
+      <div class="switch-menu" id="switchMenu" hidden>
+        <div class="switch-menu-title">单独控制</div>
+        <label class="sub-switch-row">
+          <span><b>摄像头 / 录像</b><small>画面采集和连续录像</small></span>
+          <span class="switch small">
+            <input type="checkbox" id="cameraToggle" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="sub-switch-row">
+          <span><b>人像检测</b><small id="detectHint">检测人像/人脸、记录事件（关闭可省 CPU）</small></span>
+          <span class="switch small">
+            <input type="checkbox" id="personDetectToggle" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="sub-switch-row">
+          <span><b>对讲时暂停检测</b><small id="talkPauseHint">对讲期间暂停检测，防止卡顿（默认开启）</small></span>
+          <span class="switch small">
+            <input type="checkbox" id="talkPauseToggle" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="sub-switch-row">
+          <span><b>录音</b><small id="audioDeviceHint">麦克风</small></span>
+
+          <span class="switch small">
+            <input type="checkbox" id="audioToggle" checked>
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="sub-switch-row">
+          <span><b>人脸提示音</b><small id="faceWarningHint">检测到人脸时播报警示语（默认关闭）</small></span>
+          <span class="switch small">
+            <input type="checkbox" id="faceWarningToggle">
+            <span class="slider"></span>
+          </span>
+        </label>
+        <div class="switch-menu-sep"></div>
+        <div class="sub-switch-row cleanup-row">
+          <span><b>存储策略</b><small id="cleanupHint">空间不足时删除最旧一天</small></span>
+          <select class="mini-select" id="cleanupMode" title="磁盘空间不足时的处理方式">
+            <option value="low_space">删除最旧一天</option>
+            <option value="overwrite">满额覆盖</option>
+          </select>
+        </div>
+        <div class="sub-switch-row cleanup-row">
+          <span><b>清理阈值</b><small id="limitHint">剩余低于 500MB 时触发</small></span>
+          <select class="mini-select" id="minFreeGb" title="磁盘剩余空间低于该值时自动清理或覆盖，不再按天数删除录像">
+            <option value="0.2">200MB</option>
+            <option value="0.5">500MB</option>
+            <option value="1">1GB</option>
+            <option value="2">2GB</option>
+            <option value="3">3GB</option>
+            <option value="5">5GB</option>
+          </select>
+        </div>
+        <div class="sub-switch-row cleanup-row">
+          <span><b>事件置信度</b><small id="confHint">人像把握 ≥ 65% 才记录事件</small></span>
+          <select class="mini-select" id="personConf" title="检测到人像的置信度达到该值才判定为事件">
+            <option value="0.5">50%</option>
+            <option value="0.55">55%</option>
+            <option value="0.6">60%</option>
+            <option value="0.65">65%</option>
+            <option value="0.7">70%</option>
+            <option value="0.75">75%</option>
+            <option value="0.8">80%</option>
+          </select>
+        </div>
+        <div class="sub-switch-row cleanup-row">
+          <span><b>录像分段</b><small id="segmentHint">每满 100MB 一段</small></span>
+          <select class="mini-select" id="segmentMb" title="录像文件达到该大小就另起一段；段越小，断电时丢失的画面越少">
+            <option value="20">20MB</option>
+            <option value="50">50MB</option>
+            <option value="100">100MB</option>
+            <option value="200">200MB</option>
+            <option value="500">500MB</option>
+            <option value="1024">1GB</option>
+          </select>
+        </div>
+        <div class="sub-switch-row cleanup-row">
+          <span><b>对讲麦克风</b><small id="talkMicHint">自动优先选 UU 虚拟麦克风</small></span>
+          <select class="mini-select" id="talkMic" title="对讲时使用哪个麦克风；用 UU 远程时选 UU 虚拟麦克风才能采到你的声音">
+            <option value="">检测中…</option>
+          </select>
+        </div>
+        <div class="switch-menu-foot">摄像头和录音都关闭时，总开关会一起关闭。</div>
+      </div>
+    </div>
+    <button class="btn exit" id="exitBtn" type="button"
+            title="安全退出：保存录像、合成音轨后关闭页面和程序">退出</button>
+  </div>
+</header>
+
+<main>
+  <div class="degradations" id="degradations" hidden></div>
+
+  <section class="stage card">
+    <div class="video-wrap" id="videoWrap">
+      <img id="live" alt="实时画面">
+      <div class="offline" id="offline">
+        <div class="offline-icon">◉</div>
+        <h2 id="offlineTitle">监控已关闭</h2>
+        <p id="offlineDesc">开启后摄像头将持续录像，并在检测到人像时自动截图留证。</p>
+        <button class="btn primary" id="startBtn">开启监控</button>
+        <button class="btn primary" id="previewOnBtn" hidden>开启预览</button>
+      </div>
+      <div class="live-badge" id="liveBadge">LIVE</div>
+      <button class="preview-btn" id="previewBtn" type="button"
+              title="关闭画面预览可省 CPU；录像和事件检测照常运行">
+        <span class="preview-icon">◉</span><span id="previewLabel">关闭预览</span>
+      </button>
+      <button class="talk-btn" id="talkBtn" type="button"
+              title="点一下开始对讲，再点一下停止。声音实时从监控电脑的扬声器播放">
+        <span class="talk-icon">🎤</span><span id="talkLabel">点击对讲</span>
+      </button>
+    </div>
+
+    <div class="meta-row">
+      <div class="meta"><span class="k">状态</span><span class="v" id="mCamState">—</span></div>
+      <div class="meta"><span class="k">分辨率</span><span class="v" id="mRes">—</span></div>
+      <div class="meta"><span class="k">采集帧率</span><span class="v" id="mFps">—</span></div>
+      <div class="meta"><span class="k">检测延迟</span><span class="v" id="mLat">—</span></div>
+      <div class="meta"><span class="k">在线时长</span><span class="v" id="mUptime">—</span></div>
+      <div class="meta"><span class="k">模型</span><span class="v" id="mModel">—</span></div>
+    </div>
+  </section>
+
+  <section class="tiles">
+    <div class="tile card">
+      <span class="tile-label">当前人数</span>
+      <div class="tile-value" id="tPersons">0</div>
+      <span class="tile-hint" id="tFaces">人脸 0</span>
+    </div>
+    <div class="tile card">
+      <span class="tile-label">今日事件</span>
+      <div class="tile-value" id="tEvents">0</div>
+      <span class="tile-hint" id="tActive">—</span>
+    </div>
+    <div class="tile card">
+      <span class="tile-label">今日录像</span>
+      <div class="tile-value" id="tRecSize">0 MB</div>
+      <span class="tile-hint" id="tRecFile">—</span>
+    </div>
+    <div class="tile card">
+      <span class="tile-label">磁盘剩余</span>
+      <div class="tile-value" id="tDisk">—</div>
+      <span class="tile-hint" id="tRetention">按存储策略管理</span>
+    </div>
+  </section>
+
+  <section class="card panel">
+    <div class="panel-head">
+      <h3 class="title-chip">人像事件</h3>
+      <div class="head-actions">
+        <select id="dayFilter" class="select"><option value="">全部日期</option></select>
+        <button class="btn ghost" id="refreshBtn">刷新</button>
+        <button class="btn light" id="foldEventsBtn" title="超过两行时折叠/展开事件" hidden>展开</button>
+        <button class="btn danger" id="deleteEventsBtn" title="删除所有人像事件及截图/片段">删除全部事件</button>
+      </div>
+    </div>
+    <div class="events" id="events">
+      <div class="empty">暂无事件</div>
+    </div>
+    <button class="fold-more" id="foldMoreBtn" hidden>展开全部 <span id="foldMoreCount"></span> ▾</button>
+  </section>
+
+  <section class="card panel">
+    <div class="panel-head">
+      <div class="panel-title">
+        <h3 class="title-chip">录像文件</h3>
+        <button class="btn ghost" id="openStorageBtn" type="button" title="打开录像文件存储目录（不改变存储位置）">存储位置</button>
+      </div>
+      <div class="head-actions">
+        <span class="muted" id="recHint"></span>
+        <button class="btn light" id="foldRecordsBtn" title="超过五行时折叠/展开录像" hidden>展开</button>
+        <button class="btn danger" id="deleteRecordsBtn" title="删除所有连续录像文件（监控会自动重建新文件）">删除全部录像</button>
+      </div>
+    </div>
+    <div class="records" id="records"><div class="empty">暂无录像</div></div>
+    <button class="fold-more" id="foldMoreRecordsBtn" hidden>展开全部 <span id="foldMoreRecordsCount"></span> ▾</button>
+    <div class="storage" id="storage"></div>
+  </section>
+
+  <footer class="foot">
+    <span>检测频率 <b id="cDetect">—</b> fps · 事件片段 <b id="cClip">—</b> 秒 · 录像每满 <b id="cSegment">100MB</b> 一段 · 数据仅存本机</span>
+  </footer>
+</main>
+
+<div class="modal" id="modal">
+  <div class="modal-body">
+    <button class="modal-close" id="modalClose">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 安全退出时的全屏遮罩：合成音轨期间不要让页面看起来像卡死 -->
+<div class="exit-overlay" id="exitOverlay" hidden>
+  <div class="exit-spinner" aria-hidden="true"></div>
+  <h2 id="exitTitle">正在保存录像…</h2>
+  <p id="exitDesc">正在停止监控并保存录像，请稍候，不要关闭窗口或断电。</p>
+</div>
+
+<script src="/static/app.js?v=41"></script>
+</body>
+</html>

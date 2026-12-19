@@ -1,0 +1,26 @@
+# runtime data & local settings (may contain personal paths / device names)
+data/
+models/
+config.json
+config.json.corrupt-*
+
+# local caches / backups / scratch
+.venv/
+.pip-cache/
+.pytest_cache/
+.backup_*/
+.tmp_*
+*.log
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# editors / os
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
