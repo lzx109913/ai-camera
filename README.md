@@ -304,3 +304,7 @@ models/            检测模型（不进入 git，自动下载）
 ## License
 
 MIT © david4034647
+
+---
+
+> 声明：本仓库由 AI 上传至 GitHub。
