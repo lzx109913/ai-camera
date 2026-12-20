@@ -307,8 +307,10 @@ models/            检测模型（不进入 git，自动下载）
 
 ## License
 
-MIT © lzx109913
+MIT © david4034647（原作者）；lzx109913（修改）
+
+本项目基于 [david4034647/ai-camera](https://github.com/david4034647/ai-camera) 修改而来，原作者保留 MIT 版权声明，修改部分同样遵循 MIT 协议。
 
 ---
 
-> 声明：本仓库由 AI 代为上传至 GitHub。本项目基于原作者 [david4034647 的 ai-camera](https://github.com/david4034647/ai-camera) 修改而来，原作者：david4034647。
+> 声明：本仓库由 AI 代为上传至 GitHub。
