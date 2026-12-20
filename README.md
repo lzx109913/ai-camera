@@ -311,4 +311,4 @@ MIT © lzx109913
 
 ---
 
-> 声明：本仓库由 AI 代为上传至 GitHub，原作者：lzx109913。
+> 声明：本仓库由 AI 代为上传至 GitHub。本项目基于原作者 [david4034647 的 ai-camera](https://github.com/david4034647/ai-camera) 修改而来，原作者：david4034647。
